@@ -616,6 +616,7 @@
           <div class="canvas-wrap">
             <canvas id="canvas-s1"></canvas>
           </div>
+<!--
           <div class="readouts">
             <div class="readout">
               <div class="label">Energia fotonu E = hf</div>
@@ -634,6 +635,7 @@
               <div class="num"><span id="s1-fgr">5.51</span> <span class="unit">×10¹⁴ Hz</span></div>
             </div>
           </div>
+-->
         </div>
 
         <div class="card">
@@ -642,9 +644,9 @@
           <div class="control-group">
             <label class="control-label" for="s1-metal">Wybór metalu</label>
             <select id="s1-metal">
-              <option value="2.28" data-color="#eab308" data-name="Sód (Na)">Sód (Na) — W = 2,28 eV</option>
-              <option value="4.33" data-color="#94a3b8" data-name="Cynk (Zn)">Cynk (Zn) — W = 4,33 eV</option>
-              <option value="4.70" data-color="#d97706" data-name="Miedź (Cu)">Miedź (Cu) — W = 4,70 eV</option>
+              <option value="2.28" data-color="#eab308" data-name="Sód (Na)">Sód (Na)</option>
+              <option value="4.33" data-color="#94a3b8" data-name="Cynk (Zn)">Cynk (Zn)</option>
+              <option value="4.70" data-color="#d97706" data-name="Miedź (Cu)">Miedź (Cu)</option>
             </select>
           </div>
 
@@ -705,7 +707,7 @@
     <section id="s2" class="station">
       <div class="station-header">
         <h2>Stacja 2: Zjawisko fotoelektryczne wewnętrzne (Fotoopornik)</h2>
-        <p>Zobacz, jak pochłonięte fotony wzbudzają elektrony w półprzewodniku (<strong>E_gr = 1,12 eV</strong> dla krzemu), zmniejszając opór fotoopornika.</p>
+        <p>Zobacz, jak pochłonięte fotony wzbudzają elektrony w półprzewodniku (<strong>E_gr</strong> dla krzemu), zmniejszając opór fotoopornika.</p>
       </div>
 
       <div class="grid-main">
@@ -717,6 +719,7 @@
           <div class="canvas-wrap light">
             <canvas id="canvas-s2"></canvas>
           </div>
+<!--
           <div class="readouts">
             <div class="readout">
               <div class="label">Opór fotoopornika R</div>
@@ -735,6 +738,7 @@
               <div class="num">1.12 <span class="unit">eV</span></div>
             </div>
           </div>
+-->
         </div>
 
         <div class="card">
@@ -1070,10 +1074,10 @@
 
         document.getElementById("s1-lambda-val").textContent = `${lambda} nm`;
         document.getElementById("s1-intensity-val").textContent = `${intensity}%`;
-        document.getElementById("s1-e").textContent = E.toFixed(2);
-        document.getElementById("s1-w").textContent = W.toFixed(2);
-        document.getElementById("s1-f").textContent = f14.toFixed(2);
-        document.getElementById("s1-fgr").textContent = fgr14.toFixed(2);
+        //document.getElementById("s1-e").textContent = E.toFixed(2);
+        //document.getElementById("s1-w").textContent = W.toFixed(2);
+        //document.getElementById("s1-f").textContent = f14.toFixed(2);
+        //document.getElementById("s1-fgr").textContent = fgr14.toFixed(2);
 
         const badge = document.getElementById("s1-status");
         if (occurs) {
@@ -1241,16 +1245,16 @@
 
         document.getElementById("s2-lambda-val").textContent = `${lambda} nm`;
         document.getElementById("s2-intensity-val").textContent = `${intensity}%`;
-        document.getElementById("s2-e").textContent = E.toFixed(2);
-        document.getElementById("s2-r").textContent = R;
-        document.getElementById("s2-i").textContent = I.toFixed(2);
+        //document.getElementById("s2-e").textContent = E.toFixed(2);
+        //document.getElementById("s2-r").textContent = R;
+        //document.getElementById("s2-i").textContent = I.toFixed(2);
         document.getElementById("s2-ccd-val").textContent = `${effInt}%`;
         document.getElementById("s2-ccd-bar").style.width = `${effInt}%`;
 
         const badge = document.getElementById("s2-status");
         if (active) {
           badge.className = "badge ok";
-          badge.textContent = "E ≥ E_gr (1,12 eV)";
+          badge.textContent = "E ≥ E_gr";
         } else {
           badge.className = "badge no";
           badge.textContent = "E < E_gr (za mała energia)";
@@ -1352,7 +1356,7 @@
         // Przerwa energetyczna
         ctx.fillStyle = "#64748b";
         ctx.font = "600 11px system-ui, sans-serif";
-        ctx.fillText("Przerwa E_gr = 1,12 eV", sx + 10, (condY + 46 + valY) / 2 + 4);
+        ctx.fillText("Przerwa", sx + 10, (condY + 46 + valY) / 2 + 4);
 
         // Pasmo walencyjne
         ctx.fillStyle = "#e2e8f0";
