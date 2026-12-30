@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Fotoefektów</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f0f4fa;
+      --text: #182230;
+      --muted: #5b6b82;
+      --border: #dce4f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #e8f0fe;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, #eef3fb 0%, #f8fafd 100%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: left;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      background: #e9eff8;
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    }
+
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .tab-btn.active .tab-num {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1180px;
+      margin: 22px auto 0;
+      padding: 0 20px;
+    }
+
+    .station {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .station.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .station-header {
+      margin-bottom: 18px;
+    }
+
+    .station-header h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .station-header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card + .card {
+      margin-top: 16px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Canvas wrapper */
+    .canvas-wrap {
+      width: 100%;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid #1e293b;
+      aspect-ratio: 16 / 9;
+    }
+
+    .canvas-wrap.light {
+      background: #f8fafc;
+      border-color: var(--border);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Status Badge */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .badge.ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .badge.no {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .badge.neutral {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .control-label .val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .spectrum-bar {
+      height: 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 18%, #2563eb 34%, #06b6d4 45%, #22c55e 56%, #eab308 68%, #f97316 78%, #ef4444 90%, #7f1d1d 100%);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #e2e8f0;
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn.active-toggle {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+      color: #92400e;
+    }
+
+    .hint-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Readouts Grid */
+    .readouts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .readout {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .readout .label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .readout .num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .readout .unit {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Progress Bar (CCD pixel) */
+    .progress-wrap {
+      margin-top: 12px;
+    }
+
+    .progress-track {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #2563eb);
+      transition: width 0.2s ease;
+    }
+
+    /* Equation Box */
+    .equation-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    /* Info & Quiz boxes */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .note-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .note-box h3 {
+      font-size: 0.92rem;
+      color: #1e40af;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .note-box p {
+      font-size: 0.88rem;
+      color: #1e3a8a;
+    }
+
+    .quiz-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .quiz-box h3 {
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .quiz-q {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.85rem;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .quiz-opt:hover {
+      background: #e9eff8;
+    }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .quiz-feedback.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success-border);
+    }
+
+    .quiz-feedback.no {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .mini-tip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .mini-tip strong {
+      color: var(--text);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .nav-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-main, .info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .nav-tabs {
+        grid-template-columns: 1fr;
+      }
+      .readouts {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Laboratorium Fotoefektów</h1>
+          <p>Interaktywne ćwiczenia do lekcji: zjawisko fotoelektryczne, fotoogniwa i zjawiska fotochemiczne</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Stacje laboratoryjne">
+        <button class="tab-btn active" data-tab="s1">
+          <span class="tab-num">1</span>
+          <span>Fotoefekt zewnętrzny</span>
+        </button>
+        <button class="tab-btn" data-tab="s2">
+          <span class="tab-num">2</span>
+          <span>Fotoefekt wewnętrzny</span>
+        </button>
+        <button class="tab-btn" data-tab="s3">
+          <span class="tab-num">3</span>
+          <span>Ogniwo fotoelektryczne</span>
+        </button>
+        <button class="tab-btn" data-tab="s4">
+          <span class="tab-num">4</span>
+          <span>Zjawiska fotochemiczne</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== STACJA 1 ==================== -->
+    <section id="s1" class="station active">
+      <div class="station-header">
+        <h2>Stacja 1: Zjawisko fotoelektryczne zewnętrzne</h2>
+        <p>Sprawdź, kiedy padające fotony wybijają elektrony z powierzchni metalu (warunek <strong>hf ≥ W</strong>).</p>
+      </div>
+
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-title">
+            <span>Symulacja: Lampa, fotony i płytka metalowa</span>
+            <span id="s1-status" class="badge no">NIE ZACHODZI</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-s1"></canvas>
+          </div>
+          <div class="readouts">
+            <div class="readout">
+              <div class="label">Energia fotonu E = hf</div>
+              <div class="num"><span id="s1-e">3.10</span> <span class="unit">eV</span></div>
+            </div>
+            <div class="readout">
+              <div class="label">Praca wyjścia W</div>
+              <div class="num"><span id="s1-w">2.28</span> <span class="unit">eV</span></div>
+            </div>
+            <div class="readout">
+              <div class="label">Częstotliwość f</div>
+              <div class="num"><span id="s1-f">7.50</span> <span class="unit">×10¹⁴ Hz</span></div>
+            </div>
+            <div class="readout">
+              <div class="label">Częstotliwość graniczna f_gr</div>
+              <div class="num"><span id="s1-fgr">5.51</span> <span class="unit">×10¹⁴ Hz</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Sterowanie</span></div>
+
+          <div class="control-group">
+            <label class="control-label" for="s1-metal">Wybór metalu</label>
+            <select id="s1-metal">
+              <option value="2.28" data-color="#eab308" data-name="Sód (Na)">Sód (Na) — W = 2,28 eV</option>
+              <option value="4.33" data-color="#94a3b8" data-name="Cynk (Zn)">Cynk (Zn) — W = 4,33 eV</option>
+              <option value="4.70" data-color="#d97706" data-name="Miedź (Cu)">Miedź (Cu) — W = 4,70 eV</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="s1-lambda">
+              <span>Długość fali λ</span>
+              <span class="val" id="s1-lambda-val">400 nm</span>
+            </label>
+            <div class="spectrum-bar"></div>
+            <input type="range" id="s1-lambda" min="180" max="700" step="2" value="400" />
+            <div class="hint-scale">
+              <span>180 nm (UV)</span>
+              <span>380 nm</span>
+              <span>700 nm (widzialne)</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="s1-intensity">
+              <span>Natężenie światła</span>
+              <span class="val" id="s1-intensity-val">60%</span>
+            </label>
+            <input type="range" id="s1-intensity" min="0" max="100" step="5" value="60" />
+          </div>
+
+          <div class="readout">
+            <div class="label">Wybijane elektrony (licznik)</div>
+            <div class="num"><span id="s1-rate">0</span> <span class="unit">elektronów / s</span></div>
+          </div>
+
+          <div class="mini-tip">
+            <strong>Zastosowanie praktyczne (drukarka laserowa):</strong> Laser wybija elektrony z ujemnie naelektryzowanego bębna, tworząc elektrostatyczny obraz przyciągający toner.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="note-box">
+          <h3>Kluczowy wniosek z notatki</h3>
+          <p>Zjawisko fotoelektryczne zewnętrzne zachodzi tylko wtedy, gdy energia pojedynczego fotonu jest nie mniejsza niż praca wyjścia: <strong>hf ≥ W</strong> (czyli <strong>f ≥ f_gr</strong>). Przy f &lt; f_gr elektrony nie wylecą nawet przy bardzo dużym natężeniu światła.</p>
+        </div>
+
+        <div class="quiz-box" data-answer="b">
+          <h3>Pytanie kontrolne</h3>
+          <p class="quiz-q">Czy zwiększenie natężenia światła do 100%, gdy częstotliwość f jest mniejsza od częstotliwości granicznej f_gr, wybije elektrony z metalu?</p>
+          <div class="quiz-options">
+            <label class="quiz-opt"><input type="radio" name="q1" value="a" /> Tak, bo większa liczba fotonów zsumuje się do pracy wyjścia.</label>
+            <label class="quiz-opt"><input type="radio" name="q1" value="b" /> Nie, ponieważ pojedynczy foton ma za małą energię (hf &lt; W).</label>
+            <label class="quiz-opt"><input type="radio" name="q1" value="c" /> Tak, ale tylko dla miedzi.</label>
+          </div>
+          <button class="btn primary quiz-check">Sprawdź odpowiedź</button>
+          <div class="quiz-feedback" data-ok="Brawo! Decyduje energia pojedynczego fotonu (f ≥ f_gr), a nie liczba fotonów." data-no="Spróbuj ponownie. Zwiększenie natężenia to tylko więcej fotonów o tej samej (zbyt małej) energii."></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STACJA 2 ==================== -->
+    <section id="s2" class="station">
+      <div class="station-header">
+        <h2>Stacja 2: Zjawisko fotoelektryczne wewnętrzne (Fotoopornik)</h2>
+        <p>Zobacz, jak pochłonięte fotony wzbudzają elektrony w półprzewodniku (<strong>E_gr = 1,12 eV</strong> dla krzemu), zmniejszając opór fotoopornika.</p>
+      </div>
+
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-title">
+            <span>Symulacja: Obwód 5 V z fotoopornikiem (LDR) i pasmem energetycznym</span>
+            <span id="s2-status" class="badge ok">E ≥ E_gr</span>
+          </div>
+          <div class="canvas-wrap light">
+            <canvas id="canvas-s2"></canvas>
+          </div>
+          <div class="readouts">
+            <div class="readout">
+              <div class="label">Opór fotoopornika R</div>
+              <div class="num"><span id="s2-r">1200</span> <span class="unit">Ω</span></div>
+            </div>
+            <div class="readout">
+              <div class="label">Natężenie prądu I (U = 5 V)</div>
+              <div class="num"><span id="s2-i">4.17</span> <span class="unit">mA</span></div>
+            </div>
+            <div class="readout">
+              <div class="label">Energia fotonu E = hf</div>
+              <div class="num"><span id="s2-e">2.25</span> <span class="unit">eV</span></div>
+            </div>
+            <div class="readout">
+              <div class="label">Przerwa energetyczna (Si)</div>
+              <div class="num">1.12 <span class="unit">eV</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Sterowanie</span></div>
+
+          <div class="control-group">
+            <label class="control-label" for="s2-lambda">
+              <span>Długość fali λ</span>
+              <span class="val" id="s2-lambda-val">550 nm</span>
+            </label>
+            <input type="range" id="s2-lambda" min="400" max="1200" step="10" value="550" />
+            <div class="hint-scale">
+              <span>400 nm (widzialne)</span>
+              <span>1107 nm (próg Si)</span>
+              <span>1200 nm (IR)</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="s2-intensity">
+              <span>Natężenie światła</span>
+              <span class="val" id="s2-intensity-val">55%</span>
+            </label>
+            <input type="range" id="s2-intensity" min="0" max="100" step="5" value="55" />
+          </div>
+
+          <div class="progress-wrap">
+            <div class="control-label">
+              <span>Zapełnienie piksela matrycy CCD/CMOS</span>
+              <span class="val" id="s2-ccd-val">55%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="s2-ccd-bar"></div>
+            </div>
+          </div>
+
+          <div class="mini-tip">
+            <strong>Zastosowania:</strong> Czujniki ruchu, czytniki kodów kreskowych oraz matryce CCD i CMOS w aparatach cyfrowych i smartfonach.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="note-box">
+          <h3>Kluczowy wniosek z notatki</h3>
+          <p>W zjawisku fotoelektrycznym wewnętrznym elektrony <strong>nie opuszczają ciała</strong> — po pochłonięciu fotonu o energii <strong>hf ≥ E_gr</strong> przechodzą na wyższy poziom energetyczny. W fotooporniku oznacza to mniejszy opór i większy prąd w obwodzie.</p>
+        </div>
+
+        <div class="quiz-box" data-answer="a">
+          <h3>Pytanie kontrolne</h3>
+          <p class="quiz-q">Co dzieje się z oporem fotoopornika, gdy pada na niego coraz więcej fotonów o energii większej niż E_gr?</p>
+          <div class="quiz-options">
+            <label class="quiz-opt"><input type="radio" name="q2" value="a" /> Opór maleje, a natężenie prądu w obwodzie rośnie.</label>
+            <label class="quiz-opt"><input type="radio" name="q2" value="b" /> Opór rośnie, bo elektrony uciekają z materiału.</label>
+            <label class="quiz-opt"><input type="radio" name="q2" value="c" /> Opór się nie zmienia.</label>
+          </div>
+          <button class="btn primary quiz-check">Sprawdź odpowiedź</button>
+          <div class="quiz-feedback" data-ok="Dobrze! Więcej wzbudzonych elektronów oznacza lepsze przewodzenie (mniejszy opór R)." data-no="Nie tym razem. W fotooporniku większa liczba fotonów zmniejsza opór i zwiększa natężenie prądu."></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STACJA 3 ==================== -->
+    <section id="s3" class="station">
+      <div class="station-header">
+        <h2>Stacja 3: Ogniwo fotoelektryczne (Fotoogniwo)</h2>
+        <p>Sprawdź, jak łączenie szeregowe ogniw zwiększa napięcie i dlaczego zacienienie jednego ogniwa ogranicza prąd całego panelu.</p>
+      </div>
+
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-title">
+            <span>Symulacja: Panel szeregowy i żarówka</span>
+            <span id="s3-status" class="badge ok">PANEL PRACUJE</span>
+          </div>
+          <div class="canvas-wrap light">
+            <canvas id="canvas-s3"></canvas>
+          </div>
+          <div class="readouts">
+            <div class="readout">
+              <div class="label">Napięcie całkowite U (0,6 V / ogniwo)</div>
+              <div class="num"><span id="s3-u">1.80</span> <span class="unit">V</span></div>
+            </div>
+            <div class="readout">
+              <div class="label">Natężenie prądu I</div>
+              <div class="num"><span id="s3-i">140</span> <span class="unit">mA</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Sterowanie</span></div>
+
+          <div class="control-group">
+            <label class="control-label" for="s3-cells">
+              <span>Liczba ogniw połączonych szeregowo</span>
+              <span class="val" id="s3-cells-val">3</span>
+            </label>
+            <input type="range" id="s3-cells" min="1" max="6" step="1" value="3" />
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="s3-intensity">
+              <span>Natężenie światła słonecznego</span>
+              <span class="val" id="s3-intensity-val">70%</span>
+            </label>
+            <input type="range" id="s3-intensity" min="0" max="100" step="5" value="70" />
+          </div>
+
+          <div class="control-group">
+            <div class="btn-row">
+              <button class="btn" id="s3-shade-btn">Zacień jedno ogniwo</button>
+            </div>
+          </div>
+
+          <div class="mini-tip">
+            <strong>Zasada działania:</strong> Zjawisko odwrotne do działania diody LED. W złączu p-n pochłonięty foton wytwarza napięcie elektryczne. Ogniwa łączy się szeregowo m.in. w kalkulatorach, lampkach solarnych i panelach domowych.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="note-box">
+          <h3>Kluczowy wniosek z notatki</h3>
+          <p>Natężenie prądu zależy od liczby padających fotonów o odpowiedniej energii, a <strong>łączenie ogniw szeregowo zwiększa napięcie</strong>. W połączeniu szeregowym zacienienie jednego ogniwa gwałtownie ogranicza prąd w całym obwodzie.</p>
+        </div>
+
+        <div class="quiz-box" data-answer="c">
+          <h3>Pytanie kontrolne</h3>
+          <p class="quiz-q">Dlaczego w panelu słonecznym łączy się ogniwa fotoelektryczne szeregowo?</p>
+          <div class="quiz-options">
+            <label class="quiz-opt"><input type="radio" name="q3" value="a" /> Aby całkowicie wyeliminować wpływ cienia.</label>
+            <label class="quiz-opt"><input type="radio" name="q3" value="b" /> Aby obniżyć napięcie do zera.</label>
+            <label class="quiz-opt"><input type="radio" name="q3" value="c" /> Aby uzyskać wyższe napięcie całkowite.</label>
+          </div>
+          <button class="btn primary quiz-check">Sprawdź odpowiedź</button>
+          <div class="quiz-feedback" data-ok="Świetnie! Napięcia ogniw połączonych szeregowo dodają się." data-no="Niepoprawnie. Połączenie szeregowe służy przede wszystkim do uzyskania wyższego napięcia."></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STACJA 4 ==================== -->
+    <section id="s4" class="station">
+      <div class="station-header">
+        <h2>Stacja 4: Zjawiska fotochemiczne</h2>
+        <p>Wybierz proces chemiczny i sprawdź, przy jakiej długości fali fotony uruchamiają reakcję (<strong>f ≥ f_gr</strong>).</p>
+      </div>
+
+      <div class="grid-main">
+        <div class="card">
+          <div class="card-title">
+            <span>Symulacja: Cząsteczki reagujące ze światłem</span>
+            <span id="s4-status" class="badge no">BRAK REAKCJI</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-s4"></canvas>
+          </div>
+          <div class="equation-box" id="s4-eq">
+            6H₂O + 6CO₂ + fotony → C₆H₁₂O₆ + 6O₂
+          </div>
+          <div class="readouts">
+            <div class="readout">
+              <div class="label">Próg reakcji (λ_max / f_gr)</div>
+              <div class="num" id="s4-thresh">≤ 680 nm (4,41×10¹⁴ Hz)</div>
+            </div>
+            <div class="readout">
+              <div class="label">Aktualna częstotliwość f</div>
+              <div class="num"><span id="s4-f">6.00</span> <span class="unit">×10¹⁴ Hz</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Sterowanie</span></div>
+
+          <div class="control-group">
+            <label class="control-label" for="s4-process">Wybór procesu fotochemicznego</label>
+            <select id="s4-process">
+              <option value="photo">Fotosynteza (rośliny)</option>
+              <option value="uv">Utwardzanie UV (plomby / lakiery)</option>
+              <option value="agbr">Fotografia analogowa (AgBr)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="s4-lambda">
+              <span>Długość fali λ</span>
+              <span class="val" id="s4-lambda-val">500 nm</span>
+            </label>
+            <input type="range" id="s4-lambda" min="200" max="900" step="5" value="500" />
+            <div class="hint-scale">
+              <span>200 nm (UV)</span>
+              <span>400–700 nm (widzialne)</span>
+              <span>900 nm (IR)</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="s4-intensity">
+              <span>Natężenie światła</span>
+              <span class="val" id="s4-intensity-val">65%</span>
+            </label>
+            <input type="range" id="s4-intensity" min="0" max="100" step="5" value="65" />
+          </div>
+
+          <div class="mini-tip" id="s4-desc">
+            <strong>Fotosynteza:</strong> Pochłonięcie fotonów wzbudza elektrony w cząsteczkach wody i dwutlenku węgla, inicjując syntezę glukozy i tlenu.
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="note-box">
+          <h3>Kluczowy wniosek z notatki</h3>
+          <p>Każda reakcja fotochemiczna ma własną częstotliwość graniczną <strong>f_gr</strong>, poniżej której nie zachodzi. Szybkość (liczba zachodzących reakcji) zależy od liczby padających fotonów o odpowiedniej energii.</p>
+        </div>
+
+        <div class="quiz-box" data-answer="b">
+          <h3>Pytanie kontrolne</h3>
+          <p class="quiz-q">Dlaczego utwardzanie plomby stomatologicznej wykonuje się lampą UV, a nie zwykłym światłem podczerwonym (IR)?</p>
+          <div class="quiz-options">
+            <label class="quiz-opt"><input type="radio" name="q4" value="a" /> Ponieważ podczerwień nie ma fotonów.</label>
+            <label class="quiz-opt"><input type="radio" name="q4" value="b" /> Ponieważ fotony UV mają częstotliwość ≥ f_gr potrzebną do uruchomienia reakcji utwardzania.</label>
+            <label class="quiz-opt"><input type="radio" name="q4" value="c" /> Ponieważ UV ma mniejszą energię niż IR.</label>
+          </div>
+          <button class="btn primary quiz-check">Sprawdź odpowiedź</button>
+          <div class="quiz-feedback" data-ok="Dokładnie tak! Fotony IR mają zbyt małą energię (f &lt; f_gr), aby wywołać reakcję polimeryzacji." data-no="Spróbuj ponownie. Zastanów się, które promieniowanie ma większą częstotliwość i energię fotonu."></div>
+        </div>
+      </div>
+
+	</section>
+     <center>
+		&copy; Wacław Libront * Bobowa 2026
+	</center>	 
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Stałe fizyczne
+      const HC_EV_NM = 1239.84; // h*c w eV*nm
+      const C_LIGHT = 3e8; // m/s
+      const H_EV_S = 4.135667e-15; // eV*s
+
+      function wavelengthToColor(nm) {
+        if (nm < 380) return "#a855f7"; // UV
+        if (nm < 440) return "#6366f1";
+        if (nm < 490) return "#38bdf8";
+        if (nm < 520) return "#10b981";
+        if (nm < 565) return "#84cc16";
+        if (nm < 590) return "#eab308";
+        if (nm < 625) return "#f97316";
+        if (nm <= 700) return "#ef4444";
+        return "#991b1b"; // IR
+      }
+
+      function setupCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(300, Math.floor(rect.width));
+        const h = Math.max(180, Math.floor(rect.height));
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      // Zakładki
+      let activeTab = "s1";
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const stations = document.querySelectorAll(".station");
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          activeTab = target;
+          tabBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          stations.forEach((s) => s.classList.toggle("active", s.id === target));
+        });
+      });
+
+      // Quizy
+      document.querySelectorAll(".quiz-box").forEach((box) => {
+        const btn = box.querySelector(".quiz-check");
+        const fb = box.querySelector(".quiz-feedback");
+        const answer = box.dataset.answer;
+
+        btn.addEventListener("click", () => {
+          const checked = box.querySelector("input[type='radio']:checked");
+          if (!checked) {
+            fb.className = "quiz-feedback no";
+            fb.textContent = "Najpierw wybierz jedną z odpowiedzi.";
+            return;
+          }
+          if (checked.value === answer) {
+            fb.className = "quiz-feedback ok";
+            fb.textContent = fb.dataset.ok;
+          } else {
+            fb.className = "quiz-feedback no";
+            fb.textContent = fb.dataset.no;
+          }
+        });
+      });
+
+      // ============================================================
+      // STACJA 1: Fotoefekt zewnętrzny
+      // ============================================================
+      const s1Metal = document.getElementById("s1-metal");
+      const s1Lambda = document.getElementById("s1-lambda");
+      const s1Intensity = document.getElementById("s1-intensity");
+      const s1Canvas = document.getElementById("canvas-s1");
+
+      const s1State = {
+        photons: [],
+        electrons: [],
+        emittedCount: 0,
+        lastRateTime: performance.now(),
+        spawnAcc: 0
+      };
+
+      function updateS1UI() {
+        const W = parseFloat(s1Metal.value);
+        const lambda = parseFloat(s1Lambda.value);
+        const intensity = parseFloat(s1Intensity.value);
+        const E = HC_EV_NM / lambda;
+        const f14 = (C_LIGHT / (lambda * 1e-9)) / 1e14;
+        const fgr14 = (W / H_EV_S) / 1e14;
+        const occurs = E >= W && intensity > 0;
+
+        document.getElementById("s1-lambda-val").textContent = `${lambda} nm`;
+        document.getElementById("s1-intensity-val").textContent = `${intensity}%`;
+        document.getElementById("s1-e").textContent = E.toFixed(2);
+        document.getElementById("s1-w").textContent = W.toFixed(2);
+        document.getElementById("s1-f").textContent = f14.toFixed(2);
+        document.getElementById("s1-fgr").textContent = fgr14.toFixed(2);
+
+        const badge = document.getElementById("s1-status");
+        if (occurs) {
+          badge.className = "badge ok";
+          badge.textContent = "ZACHODZI";
+        } else {
+          badge.className = "badge no";
+          badge.textContent = intensity === 0 ? "BRAK ŚWIATŁA" : "NIE ZACHODZI";
+        }
+      }
+
+      [s1Metal, s1Lambda, s1Intensity].forEach((el) => el.addEventListener("input", updateS1UI));
+      updateS1UI();
+
+      function renderS1(dt, now) {
+        const { ctx, w, h } = setupCanvas(s1Canvas);
+        const W = parseFloat(s1Metal.value);
+        const lambda = parseFloat(s1Lambda.value);
+        const intensity = parseFloat(s1Intensity.value);
+        const E = HC_EV_NM / lambda;
+        const occurs = E >= W;
+        const color = wavelengthToColor(lambda);
+        const plateColor = s1Metal.selectedOptions[0].dataset.color;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Background glow
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, "#0f172a");
+        bgGrad.addColorStop(1, "#1e293b");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Lamp
+        const lampX = 52;
+        const lampY = 58;
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.roundRect(14, 24, 52, 52, 10);
+        ctx.fill();
+        ctx.fillStyle = intensity > 0 ? color : "#475569";
+        ctx.beginPath();
+        ctx.arc(lampX, lampY, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Metal plate
+        const plateX = w * 0.42;
+        const plateY = h * 0.66;
+        const plateW = w * 0.44;
+        const plateH = 26;
+        ctx.fillStyle = plateColor;
+        ctx.beginPath();
+        ctx.roundRect(plateX, plateY, plateW, plateH, 6);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.fillRect(plateX + 6, plateY + 3, plateW - 12, 4);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 12px system-ui, sans-serif";
+        ctx.fillText(s1Metal.selectedOptions[0].dataset.name, plateX + 12, plateY + plateH + 18);
+
+        // Spawn photons
+        const rate = (intensity / 100) * 18;
+        s1State.spawnAcc += rate * dt;
+        while (s1State.spawnAcc >= 1) {
+          s1State.spawnAcc -= 1;
+          const targetX = plateX + 20 + Math.random() * (plateW - 40);
+          const dx = targetX - lampX;
+          const dy = plateY - lampY;
+          const dist = Math.hypot(dx, dy);
+          const speed = 260;
+          s1State.photons.push({
+            x: lampX,
+            y: lampY,
+            vx: (dx / dist) * speed,
+            vy: (dy / dist) * speed
+          });
+        }
+
+        // Update & draw photons
+        for (let i = s1State.photons.length - 1; i >= 0; i--) {
+          const p = s1State.photons[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (p.y >= plateY) {
+            if (occurs) {
+              const ek = Math.max(0.2, E - W);
+              const speedE = 90 + ek * 65;
+              const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.1;
+              s1State.electrons.push({
+                x: p.x,
+                y: plateY - 4,
+                vx: Math.cos(angle) * speedE,
+                vy: Math.sin(angle) * speedE
+              });
+              s1State.emittedCount++;
+            }
+            s1State.photons.splice(i, 1);
+          }
+        }
+
+        // Update & draw electrons
+        for (let i = s1State.electrons.length - 1; i >= 0; i--) {
+          const e = s1State.electrons[i];
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (e.y < -10 || e.x < -10 || e.x > w + 10) {
+            s1State.electrons.splice(i, 1);
+          }
+        }
+
+        // Labels
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 11px system-ui, sans-serif";
+        ctx.fillText("Fotony (λ = " + lambda + " nm)", 16, h - 14);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText("● Elektrony (e⁻)", w - 120, 24);
+
+        if (now - s1State.lastRateTime >= 500) {
+          const perSec = Math.round((s1State.emittedCount * 1000) / (now - s1State.lastRateTime));
+          document.getElementById("s1-rate").textContent = occurs ? perSec : 0;
+          s1State.emittedCount = 0;
+          s1State.lastRateTime = now;
+        }
+      }
+
+      // ============================================================
+      // STACJA 2: Fotoefekt wewnętrzny
+      // ============================================================
+      const s2Lambda = document.getElementById("s2-lambda");
+      const s2Intensity = document.getElementById("s2-intensity");
+      const s2Canvas = document.getElementById("canvas-s2");
+      const s2State = { electrons: [], phase: 0 };
+
+      for (let i = 0; i < 16; i++) {
+        s2State.electrons.push({
+          x: Math.random(),
+          y: Math.random(),
+          excited: false
+        });
+      }
+
+      function updateS2UI() {
+        const lambda = parseFloat(s2Lambda.value);
+        const intensity = parseFloat(s2Intensity.value);
+        const E = HC_EV_NM / lambda;
+        const active = E >= 1.12;
+        const effInt = active ? intensity : 0;
+
+        // Opór maleje od 10000 Ω w ciemności do ~200 Ω w pełnym świetle
+        const R = Math.round(10000 - (effInt / 100) * 9800);
+        const I = (5 / R) * 1000; // mA
+
+        document.getElementById("s2-lambda-val").textContent = `${lambda} nm`;
+        document.getElementById("s2-intensity-val").textContent = `${intensity}%`;
+        document.getElementById("s2-e").textContent = E.toFixed(2);
+        document.getElementById("s2-r").textContent = R;
+        document.getElementById("s2-i").textContent = I.toFixed(2);
+        document.getElementById("s2-ccd-val").textContent = `${effInt}%`;
+        document.getElementById("s2-ccd-bar").style.width = `${effInt}%`;
+
+        const badge = document.getElementById("s2-status");
+        if (active) {
+          badge.className = "badge ok";
+          badge.textContent = "E ≥ E_gr (1,12 eV)";
+        } else {
+          badge.className = "badge no";
+          badge.textContent = "E < E_gr (za mała energia)";
+        }
+      }
+
+      [s2Lambda, s2Intensity].forEach((el) => el.addEventListener("input", updateS2UI));
+      updateS2UI();
+
+      function renderS2(dt) {
+        const { ctx, w, h } = setupCanvas(s2Canvas);
+        const lambda = parseFloat(s2Lambda.value);
+        const intensity = parseFloat(s2Intensity.value);
+        const E = HC_EV_NM / lambda;
+        const active = E >= 1.12;
+        const effInt = active ? intensity / 100 : 0;
+        const color = wavelengthToColor(lambda);
+
+        s2State.phase += dt * (0.4 + effInt * 3.8);
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(0, 0, w, h);
+
+        // Lewa część: prosty obwód z baterią 5 V, fotoopornikiem i amperomierzem
+        const cw = w * 0.48;
+        const ox = 28;
+        const oy = 38;
+        const bw = cw - 30;
+        const bh = h - 76;
+
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(ox, oy, bw, bh);
+
+        // Bateria (lewy bok)
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(ox - 12, oy + bh / 2 - 22, 24, 44);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 12px system-ui, sans-serif";
+        ctx.fillText("5 V", ox - 10, oy + bh / 2 + 4);
+
+        // Amperomierz (góra)
+        const ax = ox + bw / 2;
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(ax, oy, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = "#2563eb";
+        ctx.font = "800 13px system-ui, sans-serif";
+        ctx.fillText("A", ax - 4.5, oy + 5);
+
+        // Fotoopornik (dół)
+        ctx.fillStyle = effInt > 0 ? "#dbeafe" : "#e2e8f0";
+        ctx.beginPath();
+        ctx.roundRect(ax - 36, oy + bh - 16, 72, 32, 8);
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillText("LDR", ax - 11, oy + bh + 4);
+
+        // Kropki prądu
+        if (effInt > 0.02) {
+          ctx.fillStyle = "#2563eb";
+          const perim = 2 * (bw + bh);
+          for (let i = 0; i < 8; i++) {
+            let d = ((s2State.phase * 55 + (i * perim) / 8) % perim);
+            let px = ox, py = oy;
+            if (d < bw) { px = ox + d; py = oy; }
+            else if (d < bw + bh) { px = ox + bw; py = oy + (d - bw); }
+            else if (d < 2 * bw + bh) { px = ox + bw - (d - bw - bh); py = oy + bh; }
+            else { px = ox; py = oy + bh - (d - 2 * bw - bh); }
+            ctx.beginPath();
+            ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Prawa część: Pasmowy model półprzewodnika
+        const sx = w * 0.54;
+        const sw = w * 0.42;
+        const condY = 44;
+        const valY = h - 78;
+
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath();
+        ctx.roundRect(sx, condY, sw, 46, 8);
+        ctx.fill();
+        ctx.fillStyle = "#0369a1";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillText("Pasmo przewodnictwa", sx + 10, condY + 18);
+
+        // Przerwa energetyczna
+        ctx.fillStyle = "#64748b";
+        ctx.font = "600 11px system-ui, sans-serif";
+        ctx.fillText("Przerwa E_gr = 1,12 eV", sx + 10, (condY + 46 + valY) / 2 + 4);
+
+        // Pasmo walencyjne
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath();
+        ctx.roundRect(sx, valY, sw, 46, 8);
+        ctx.fill();
+        ctx.fillStyle = "#334155";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillText("Pasmo walencyjne", sx + 10, valY + 34);
+
+        // Elektrony
+        const excitedCount = Math.round(effInt * s2State.electrons.length);
+        s2State.electrons.forEach((el, idx) => {
+          const isExc = idx < excitedCount;
+          const x = sx + 16 + el.x * (sw - 32);
+          const y = isExc
+            ? condY + 28 + Math.sin(s2State.phase + idx) * 5
+            : valY + 14 + Math.cos(s2State.phase * 0.6 + idx) * 4;
+
+          ctx.fillStyle = isExc ? "#2563eb" : "#64748b";
+          ctx.beginPath();
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Foton padający na model
+        if (intensity > 0) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(sx + sw - 20, 14);
+          ctx.lineTo(sx + sw - 46, 40);
+          ctx.stroke();
+        }
+      }
+
+      // ============================================================
+      // STACJA 3: Ogniwo fotoelektryczne
+      // ============================================================
+      const s3Cells = document.getElementById("s3-cells");
+      const s3Intensity = document.getElementById("s3-intensity");
+      const s3ShadeBtn = document.getElementById("s3-shade-btn");
+      const s3Canvas = document.getElementById("canvas-s3");
+      let s3Shaded = false;
+
+      function updateS3UI() {
+        const n = parseInt(s3Cells.value, 10);
+        const inten = parseFloat(s3Intensity.value);
+        const U = n * 0.6;
+        let I = Math.round((inten / 100) * 200);
+        if (s3Shaded) I = Math.round(I * 0.15); // Zacienienie jednego ogniwa dusi prąd w szeregu
+
+        document.getElementById("s3-cells-val").textContent = n;
+        document.getElementById("s3-intensity-val").textContent = `${inten}%`;
+        document.getElementById("s3-u").textContent = U.toFixed(2);
+        document.getElementById("s3-i").textContent = I;
+
+        const badge = document.getElementById("s3-status");
+        if (inten === 0) {
+          badge.className = "badge no";
+          badge.textContent = "BRAK ŚWIATŁA";
+        } else if (s3Shaded) {
+          badge.className = "badge no";
+          badge.textContent = "ZACIENIENIE!";
+        } else {
+          badge.className = "badge ok";
+          badge.textContent = "PANEL PRACUJE";
+        }
+      }
+
+      s3ShadeBtn.addEventListener("click", () => {
+        s3Shaded = !s3Shaded;
+        s3ShadeBtn.classList.toggle("active-toggle", s3Shaded);
+        s3ShadeBtn.textContent = s3Shaded ? "Usuń cień" : "Zacień jedno ogniwo";
+        updateS3UI();
+      });
+
+      [s3Cells, s3Intensity].forEach((el) => el.addEventListener("input", updateS3UI));
+      updateS3UI();
+
+      function renderS3() {
+        const { ctx, w, h } = setupCanvas(s3Canvas);
+        const n = parseInt(s3Cells.value, 10);
+        const inten = parseFloat(s3Intensity.value) / 100;
+        const U = n * 0.6;
+        let I = inten * 0.2; // A
+        if (s3Shaded) I *= 0.15;
+        const power = Math.min(1, (U * I) / 0.72);
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(0, 0, w, h);
+
+        // Panel (ogniwa połączone szeregowo)
+        const gap = 8;
+        const maxW = w * 0.62;
+        const cellW = Math.min(62, (maxW - (n - 1) * gap) / n);
+        const cellH = 88;
+        const startX = 28;
+        const startY = h / 2 - cellH / 2;
+
+        for (let i = 0; i < n; i++) {
+          const x = startX + i * (cellW + gap);
+          const shadedThis = s3Shaded && i === 0;
+          ctx.fillStyle = shadedThis ? "#475569" : "#1d4ed8";
+          ctx.beginPath();
+          ctx.roundRect(x, startY, cellW, cellH, 8);
+          ctx.fill();
+
+          // Siatka krzemowa
+          ctx.strokeStyle = "rgba(255,255,255,0.35)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 6, startY + 6, cellW - 12, cellH - 12);
+
+          if (shadedThis) {
+            ctx.fillStyle = "rgba(15,23,42,0.45)";
+            ctx.fillRect(x, startY, cellW, cellH);
+            ctx.fillStyle = "#fff";
+            ctx.font = "700 10px system-ui, sans-serif";
+            ctx.fillText("CIEŃ", x + cellW / 2 - 13, startY + cellH / 2 + 4);
+          }
+
+          if (i < n - 1) {
+            ctx.strokeStyle = "#334155";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x + cellW, startY + cellH / 2);
+            ctx.lineTo(x + cellW + gap, startY + cellH / 2);
+            ctx.stroke();
+          }
+        }
+
+        // Przewód do żarówki
+        const panelEndX = startX + n * cellW + (n - 1) * gap;
+        const bulbX = w * 0.82;
+        const bulbY = h / 2;
+
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(panelEndX, bulbY);
+        ctx.lineTo(bulbX - 24, bulbY);
+        ctx.stroke();
+
+        // Blask żarówki
+        if (power > 0.02) {
+          const glow = ctx.createRadialGradient(bulbX, bulbY, 8, bulbX, bulbY, 34 + power * 48);
+          glow.addColorStop(0, `rgba(250, 204, 21, ${0.4 + power * 0.55})`);
+          glow.addColorStop(1, "rgba(250, 204, 21, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(bulbX, bulbY, 34 + power * 48, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Żarówka
+        ctx.fillStyle = power > 0.02 ? `rgba(253, 224, 71, ${0.35 + power * 0.65})` : "#e2e8f0";
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(bulbX, bulbY, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#475569";
+        ctx.fillRect(bulbX - 10, bulbY + 22, 20, 12);
+
+        ctx.fillStyle = "#334155";
+        ctx.font = "700 11px system-ui, sans-serif";
+        ctx.fillText(`Ogniwa szeregowo: ${n}`, startX, startY - 12);
+        ctx.fillText("Odbiornik", bulbX - 26, bulbY + 52);
+      }
+
+      // ============================================================
+      // STACJA 4: Zjawiska fotochemiczne
+      // ============================================================
+      const s4Process = document.getElementById("s4-process");
+      const s4Lambda = document.getElementById("s4-lambda");
+      const s4Intensity = document.getElementById("s4-intensity");
+      const s4Canvas = document.getElementById("canvas-s4");
+
+      const PROCESSES = {
+        photo: {
+          maxNm: 680,
+          eq: "6H₂O + 6CO₂ + fotony → C₆H₁₂O₆ + 6O₂",
+          desc: "<strong>Fotosynteza:</strong> Pochłonięcie fotonów wzbudza elektrony w cząsteczkach wody i dwutlenku węgla, inicjując syntezę glukozy i tlenu.",
+          particleA: "#22c55e",
+          particleB: "#38bdf8"
+        },
+        uv: {
+          maxNm: 400,
+          eq: "Monomery + fotony UV → Polimer (utwardzone tworzywo)",
+          desc: "<strong>Utwardzanie UV:</strong> Wykorzystywane w stomatologii (plomby) i kosmetyce (lakiery). Wymaga fotonów z zakresu ultrafioletu.",
+          particleA: "#a855f7",
+          particleB: "#facc15"
+        },
+        agbr: {
+          maxNm: 480,
+          eq: "AgBr + foton → Ag⁺ + Br⁻",
+          desc: "<strong>Fotografia analogowa:</strong> Rozpad światłoczułego bromku srebra (AgBr) na jony srebra i bromu pod wpływem światła.",
+          particleA: "#94a3b8",
+          particleB: "#f97316"
+        }
+      };
+
+      const s4Molecules = Array.from({ length: 24 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.14,
+        vy: (Math.random() - 0.5) * 0.14,
+        reacted: false,
+        timer: 0
+      }));
+
+      function updateS4UI() {
+        const proc = PROCESSES[s4Process.value];
+        const lambda = parseFloat(s4Lambda.value);
+        const inten = parseFloat(s4Intensity.value);
+        const f14 = (C_LIGHT / (lambda * 1e-9)) / 1e14;
+        const fgr14 = (C_LIGHT / (proc.maxNm * 1e-9)) / 1e14;
+        const ok = lambda <= proc.maxNm && inten > 0;
+
+        document.getElementById("s4-lambda-val").textContent = `${lambda} nm`;
+        document.getElementById("s4-intensity-val").textContent = `${inten}%`;
+        document.getElementById("s4-f").textContent = f14.toFixed(2);
+        document.getElementById("s4-eq").textContent = proc.eq;
+        document.getElementById("s4-desc").innerHTML = proc.desc;
+        document.getElementById("s4-thresh").textContent = `≤ ${proc.maxNm} nm (${fgr14.toFixed(2).replace(".", ",")}×10¹⁴ Hz)`;
+
+        const badge = document.getElementById("s4-status");
+        if (ok) {
+          badge.className = "badge ok";
+          badge.textContent = "REAKCJA ZACHODZI";
+        } else {
+          badge.className = "badge no";
+          badge.textContent = inten === 0 ? "BRAK ŚWIATŁA" : "BRAK REAKCJI";
+        }
+      }
+
+      [s4Process, s4Lambda, s4Intensity].forEach((el) => el.addEventListener("input", updateS4UI));
+      updateS4UI();
+
+      function renderS4(dt) {
+        const { ctx, w, h } = setupCanvas(s4Canvas);
+        const proc = PROCESSES[s4Process.value];
+        const lambda = parseFloat(s4Lambda.value);
+        const inten = parseFloat(s4Intensity.value) / 100;
+        const active = lambda <= proc.maxNm && inten > 0;
+        const color = wavelengthToColor(lambda);
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, w, h);
+
+        // Delikatna wiązka światła
+        if (inten > 0) {
+          const beam = ctx.createLinearGradient(0, 0, 0, h);
+          beam.addColorStop(0, color + "55");
+          beam.addColorStop(1, "rgba(15,23,42,0)");
+          ctx.fillStyle = beam;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        s4Molecules.forEach((m) => {
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          if (m.x < 0.04 || m.x > 0.96) m.vx *= -1;
+          if (m.y < 0.08 || m.y > 0.92) m.vy *= -1;
+
+          if (active && Math.random() < inten * dt * 1.4) {
+            m.reacted = true;
+            m.timer = 1.4;
+          }
+          if (m.timer > 0) {
+            m.timer -= dt;
+            if (m.timer <= 0) m.reacted = false;
+          }
+
+          const px = m.x * w;
+          const py = m.y * h;
+          ctx.fillStyle = m.reacted ? proc.particleB : proc.particleA;
+          ctx.beginPath();
+          ctx.arc(px, py, m.reacted ? 7 : 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (m.reacted) {
+            ctx.strokeStyle = "#fff";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(px, py, 11, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        });
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "600 12px system-ui, sans-serif";
+        ctx.fillText(active ? "Fotony inicjują reakcję" : "Fotony poniżej progu f_gr (lub brak światła)", 16, h - 14);
+      }
+
+      // Pętla animacji
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (activeTab === "s1") renderS1(dt, now);
+        else if (activeTab === "s2") renderS2(dt);
+        else if (activeTab === "s3") renderS3();
+        else if (activeTab === "s4") renderS4(dt);
+
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+
+</body>
+</html>
